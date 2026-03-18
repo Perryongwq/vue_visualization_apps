@@ -1,0 +1,9 @@
+{
+    "host": "mes-realtimedb01",
+    "port": 1521,
+    "usr": "sp5143opr",
+    "pwd": "sp5143opr",
+    "servicename" : "OpenDB",
+    "schema": "eprass",
+    "logwarn" : "FALSE"
+}

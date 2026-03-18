@@ -1,0 +1,8 @@
+{
+        "MCP_SERVER_TESTENV": "http://localhost:8080/api",
+        "MCP_SERVER_EPRASS": "http://163.50.34.41:31103/api",
+        "MCP_SERVER_EPRASS_19C": "http://163.50.34.41:31102/api",
+        "MCP_SERVER_PRASS": "http://163.50.34.41:31107/api",
+        "MCP_SERVER_PMSS": "http://163.50.34.41:31108/api",
+        "APIKEY_PATH": "conf/mcpkey.json"
+} 

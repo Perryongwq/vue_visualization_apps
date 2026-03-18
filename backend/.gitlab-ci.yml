@@ -1,0 +1,67 @@
+variables:
+  # to disable SSL verification due to self sign cert
+  GIT_SSL_NO_VERIFY: "1"
+  GIT_STRATEGY: fetch
+  GIT_DEPTH: 3
+  GIT_FETCH_EXTRA_FLAGS: --tags
+  SCRIPTS_REPO: https://${GITLAB_USER_NAME}:${GITLAB_ACCESS}@10.50.0.31:58080/system_scripts/semversion
+  AMQP_LOGGER: https://${GITLAB_USER_NAME}:${GITLAB_ACCESS}@10.50.0.31:58080/mesapps/common_library/python/amqp_logging2.git
+  UTIL_REPO: https://${GITLAB_USER_NAME}:${GITLAB_ACCESS}@10.50.0.31:58080/mesapps/common_library/python/utilfunc
+  AMQPC_REPO: https://${GITLAB_USER_NAME}:${GITLAB_ACCESS}@10.50.0.31:58080/mesapps/common_library/python/amqpconnection.git
+  CLIENT_REPO: https://${GITLAB_USER_NAME}:${GITLAB_ACCESS}@10.50.0.31:58080/mesapps/common_library/binary/oracle_client/oracle19_25.git    
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+
+stages:
+- version
+- build
+
+before_script:
+- git config --global user.name "${GITLAB_USER_NAME}"
+- git config --global user.email "${GITLAB_USER_EMAIL}"
+- export SCRIPTS_DIR=$(mktemp -d)
+- export AMQP_LOGDIR=$(mktemp -d)
+- export AMQPC_DIR=$(mktemp -d)
+- export UTIL_DIR=$(mktemp -d)
+- export CLIENT_DIR=$(mktemp -d)
+- git clone -q --depth 1 "$SCRIPTS_REPO" "$SCRIPTS_DIR"
+- git clone -q --depth 1 "$AMQP_LOGGER" "$AMQP_LOGDIR"
+- git clone -q --depth 1 "$UTIL_REPO" "$UTIL_DIR"
+- git clone -q --depth 1 "$AMQPC_REPO" "$AMQPC_DIR"
+- git clone -q --depth 1 "$CLIENT_REPO" "$CLIENT_DIR"
+
+version:
+  stage: version
+  script:
+  - git log -1 > gitlogs
+  - cat gitlogs
+  - python3.12 $SCRIPTS_DIR/version-update.py `pwd` >> Changeslog.md
+  - git add Changeslog.md
+  - git commit -m "Update Changelogs $(date +"%D %T") [ci skip]"
+  - git remote set-url --push origin "${CI_REPOSITORY_URL#*@}"
+  - git push "https://${GITLAB_USER_NAME}:${GITLAB_ACCESS}@${CI_REPOSITORY_URL#*@}" "HEAD:master"
+  - ls -al
+  only:
+  - master
+
+build:
+  stage: build
+  script:
+  - ls -al
+  - mv $AMQP_LOGDIR/conf/amqp_log_conf.json conf/amqp_log_conf.json
+  - mv $AMQP_LOGDIR/amqp_logger2.py .
+  # - mv $APIKEYS_DIR/conf/apikey.json conf/apikey.json
+  - mv $AMQPC_DIR/amqpconnection.py .
+  # - mv $UTIL_DIR/util .
+  - cp $CLIENT_DIR/instantclient_19_25.tar.gz .    
+  # - mv conf/maincfg.json-production conf/maincfg.json
+  # - mv conf/dbcfg.json-production conf/dbcfg.json
+  # - mv conf/sqlcfg.json-production conf/sqlcfg.json
+  - docker build --tag $registrysvr/mesapps/common/gr_ewos_instruction .
+  - docker login $registrysvr -u $registries_user -p $registries_passwd
+  - docker push $registrysvr/mesapps/common/gr_ewos_instruction:latest
+  - docker logout $registrysvr
+  - rm -rf /tmp/tmp.*
+  only:
+  - master

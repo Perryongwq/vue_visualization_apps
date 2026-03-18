@@ -1,0 +1,9 @@
+{
+    "host": "163.50.34.128",
+    "port": 1521,
+    "usr": "prass",
+    "pwd": "prass",
+    "servicename" : "gpnprass",
+    "schema": "prass",
+    "logwarn" : "FALSE"
+}

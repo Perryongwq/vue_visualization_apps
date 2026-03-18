@@ -1,0 +1,14 @@
+{
+  "sidemenu": {
+    "1": {
+      "screen": "sample_page_1",
+      "icon": "article",
+      "title": "Sample Page 1"
+    },
+    "2": {
+      "screen": "sample_page_2",
+      "icon": "dashboard",
+      "title": "Sample Page 2"
+    }
+  }
+}

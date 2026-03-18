@@ -1,0 +1,8 @@
+{
+    "PIKA_SVR" : "163.50.34.28",
+    "PIKA_PORT" : 5672,
+    "PIKA_VHOSTS" : "/realtimedb",
+    "PIKA_CRES_USER" : "webuser",
+    "PIKA_CRES_PWD" : "userweb",
+    "QUEUE_NAME" : "realtimedb_opr_19c"
+}
